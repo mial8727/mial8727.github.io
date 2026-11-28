@@ -801,6 +801,7 @@ const ANIM = (() => {
   A["suitcase-carry"] = { loop: true, dur: 430, frames: walk(8).map(f => ({ ...f, aN: [3, 3] })), props: [{ t: "db", at: "wN", off: [0, 4] }] };
   A["home-hiit"] = { v: "front", dur: 330, hold: 40, frames: [
       { hipY: 122, a: [8, 8], l: [3, 0] }, { hipY: 116, a: [165, 172], l: [16, -4] }], props: [] };
+  A["class-tabata"] = A["home-hiit"]; A["class-other"] = A["home-hiit"]; A["class-pump"] = A["bb-squat"]; A["class-core"] = A["dead-bug"];
 
   /* ===== Expanded library: biceps, triceps, forearms, shoulders, back, chest, core, cardio ===== */
   const curlF = A["cable-curl"].frames;
@@ -1739,6 +1740,32 @@ const EX = {
     tips: ["Low impact: step jacks and marching instead of jumping", "Hard means breathing too hard to talk"], avoid: ["More than 2 HIIT sessions a week", "HIIT the day before a heavy leg day"],
     yt: "20 minute HIIT workout at home no equipment" }
   ,
+  /* ===== Gym group classes: logged like cardio (tick = attended, minutes = how long) ===== */
+  "class-pump": { name: "Max Pump Class", type: "bw", equip: "Studio class (barbell and plates)", kind: "cardio",
+    P: ["quads", "glutes"], S: ["chest", "lats", "triceps", "biceps", "delt_s", "abs"],
+    brief: "A group barbell class set to music. You work every big muscle with light weights and lots of reps, one track at a time.",
+    steps: ["Set up your bar, plates and bench before the class starts.", "Pick a weight you can lift for the whole track with good form.", "Follow the instructor's count and keep your core braced.", "Log the minutes once you finish."],
+    tips: ["Start lighter than you think. The reps add up", "Keep your back neutral on squats and lifts"], avoid: ["Choosing a weight that breaks your form", "Skipping the warm-up track"],
+    yt: "group barbell class workout" },
+  "class-core": { name: "Core Extreme Class", type: "bw", equip: "Studio class (mat)", kind: "cardio",
+    P: ["abs", "obliques"], S: ["glutes", "delt_f"],
+    brief: "A group class that is all about the core: planks, crunches, twists and holds, taught to music.",
+    steps: ["Grab a mat and find a spot where you can see the instructor.", "Keep your lower back supported and breathe out on the effort.", "Take a break if your form slips.", "Log the minutes once you finish."],
+    tips: ["Quality beats speed", "Pull your belly button in on every rep"], avoid: ["Pulling on your neck", "Holding your breath"],
+    yt: "core class workout" },
+  "class-tabata": { name: "Tabata Class", type: "bw", equip: "Studio class", kind: "cardio",
+    P: ["quads", "calves"], S: ["glutes", "delt_s", "abs"],
+    brief: "A group interval class built on 20 seconds of all-out effort and 10 seconds of rest, repeated in rounds.",
+    steps: ["Warm up well before the first round.", "Push hard in each 20-second block.", "Use the 10 seconds of rest to breathe and reset.", "Log the minutes once you finish."],
+    tips: ["Choose a lower-impact option if your knees complain", "Pace the first rounds so you can finish strong"], avoid: ["More than 2 high-intensity sessions a week", "Training legs hard the day before"],
+    yt: "tabata class workout" },
+  "class-other": { name: "Group Class", type: "bw", equip: "Studio class", kind: "cardio",
+    P: ["quads", "glutes"], S: ["abs", "calves"],
+    brief: "Any other group class you attend, such as spinning, boxing, aerobics or body combat.",
+    steps: ["Arrive a few minutes early and warm up.", "Work at a level you can keep up for the whole class.", "Drink water when you need to.", "Log the minutes once you finish."],
+    tips: ["Tell the instructor about any injury", "Stop if something hurts"], avoid: ["Going all-out from the first minute"],
+    yt: "group fitness class" }
+  ,
   /* ===== Biceps ===== */
   "rope-hammer": { name: "Cable Rope Hammer Curl", type: "gym", equip: "Cable + rope", kind: "isolation",
     P: ["biceps", "forearms"], S: [],
@@ -2345,7 +2372,11 @@ const CARDIO_INFO = {
   "rowing-machine": { ab: "Row", name: "Rowing", focus: "Steady rowing: legs first, then arms", reps: "20–30 min" },
   "stair-climb": { ab: "Stairs", name: "Stair Climb", focus: "Steady stair climbing, rest on the way down", reps: "20–30 min" },
   "jump-rope": { ab: "Rope", name: "Jump Rope", focus: "Rounds: about 45 s skipping, 30 s rest", reps: "15 min", vig: true },
-  "home-hiit": { ab: "HIIT", name: "HIIT Cardio", focus: "Vigorous intervals, about 20 minutes", reps: "20 min", vig: true }
+  "home-hiit": { ab: "HIIT", name: "HIIT Cardio", focus: "Vigorous intervals, about 20 minutes", reps: "20 min", vig: true },
+  "class-pump": { ab: "Class", name: "Max Pump Class", focus: "Group barbell class, about 45 minutes", reps: "45 min" },
+  "class-core": { ab: "Class", name: "Core Extreme Class", focus: "Group core class, about 45 minutes", reps: "45 min" },
+  "class-tabata": { ab: "Tabata", name: "Tabata Class", focus: "Group interval class, about 45 minutes", reps: "45 min", vig: true },
+  "class-other": { ab: "Class", name: "Group Class", focus: "Group fitness class, about 45 minutes", reps: "45 min" }
 };
 /* what each exercise logs: kg (+ reps), reps, seconds, or just a tick */
 const TICKONLY = new Set(["box-jump", "jump-squat", "pogo-hops"]);
@@ -3231,6 +3262,8 @@ function changeCard(pr, d, isT, s) {
   return `<div class="card"><div class="small muted">${s && !s.cardio ? "Not training" : "Change your plan"} ${when}?</div>
     <div class="small" style="margin:4px 0 8px">${s ? "Switch this day to:" : "Add some cardio instead:"}</div>
     <div class="seg" style="--n:${opts.length};margin:0">${opts.map(([k, l]) => `<button data-act="chg" data-dow="${d}" data-k="${k}">${l}</button>`).join("")}</div>
+    <div class="small" style="margin:12px 0 8px">Or a group class (about 45 min):</div>
+    <div class="seg" style="--n:4;margin:0">${[["class-pump", "Max Pump"], ["class-core", "Core Extreme"], ["class-tabata", "Tabata"], ["class-other", "Other"]].filter(([k]) => k !== cur).map(([k, l]) => `<button data-act="chg" data-dow="${d}" data-k="${k}">${l}</button>`).join("")}</div>
     <p class="small muted" style="margin:8px 0 0">${s && !s.cardio ? "The workout comes off this week's plan. It is back to normal next week." : "Only for this week."}</p>
     <button class="btn sm wide" style="margin-top:10px" data-act="cbopen" data-dow="${d}">${s && s.custom ? "Edit my custom workout" : "Build a custom workout"}</button></div>`;
 }
@@ -3557,7 +3590,7 @@ async function inviteFriend() {
 }
 /* ---------- calories burned: MET × body (the usual compendium method). Strength training about 4.5 METs, easier for beginners, 60+ and easy weeks.
    With a height we use the Mifflin-St Jeor resting rate instead of plain body weight. Always shown as an estimate. ---------- */
-const CARDIO_MET = { "brisk-walk": 4.3, "incline-walk": 5.0, "elliptical": 5.0, "stationary-bike": 6.8, "rowing-machine": 7.0, "stair-climb": 8.8, "jump-rope": 10, "home-hiit": 8 };
+const CARDIO_MET = { "brisk-walk": 4.3, "incline-walk": 5.0, "elliptical": 5.0, "stationary-bike": 6.8, "rowing-machine": 7.0, "stair-climb": 8.8, "jump-rope": 10, "home-hiit": 8, "class-pump": 5.0, "class-core": 4.0, "class-tabata": 8.0, "class-other": 5.0 };
 function kcalOf(pr, dow, s, mins) {
   const ds = logKey(dow), LG = pr.log[ds] || {}, w = +pr.weight > 0 ? +pr.weight : 70;
   const rmr = +pr.height > 0 ? Math.max(900, 10 * w + 6.25 * pr.height - 5 * (+pr.age || 30) + (pr.sex === "f" ? -161 : 5)) / 24 : w;   // kcal per hour at 1 MET
@@ -3784,7 +3817,7 @@ document.addEventListener("click", ev => {
       const d = +el.dataset.dow, k = el.dataset.k, w = weekPlan(pr), old = w.m[d] ? abOf(w.m[d]) : null; delete w.m[d]; delete w.c[d];
       if (k !== "rest" && CARDIO_INFO[k]) { pr.cx = pr.cx || {}; pr.cx[weekNo() + ":c" + d] = k; w.c[d] = "c" + d; w.x = Object.assign({}, pr.wk && pr.wk.start === weekStart() ? pr.wk.x : {}, { [d]: 1 }); }
       applyWeek(pr, w); PLAN = buildPlan(pr);
-      NOTE = `${d === todayDow() ? "Today" : DAYF[d]} is now a ${k === "rest" ? "rest" : "cardio"} day.`;
+      NOTE = `${d === todayDow() ? "Today" : DAYF[d]} is now a ${k === "rest" ? "rest" : /^class-/.test(k) ? "group class" : "cardio"} day.`;
       render(); window.scrollTo(0, 0); break; }
     case "cbring": { const w = weekPlan(pr), d = +el.dataset.dow, from = +el.dataset.from, id = w.c[from]; if (!id) break; delete w.c[from]; w.c[d] = id; applyWeek(pr, w); render(); break; }
     case "equip": case "equipAll": {
